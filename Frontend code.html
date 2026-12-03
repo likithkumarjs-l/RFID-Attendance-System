@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title> - RFID Attendance Dashboard</title>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  background: #f4f7fc;
+  color: #1e293b;
+}
+
+/* SCHOOL HEADER */
+
+.school-header {
+  background: linear-gradient(120deg, #102d55, #1d4e89);
+  color: white;
+  padding: 25px 130px;
+  text-align: center;
+  box-shadow: 0 4px 15px #00000018;
+  position: relative;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.school-logo {
+  position: absolute;
+  left: 60px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.school-header p {
+  margin-top: 9px;
+  color: #dbeafe;
+  font-size: 15px;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+  padding: 30px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+/* TOP BAR */
+
+.topbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 25px;
+  gap: 12px;
+}
+
+.topbar h2 {
+  color: #173b68;
+  font-size: 26px;
+  text-align: center;
+}
+
+#todayDate {
+  text-align: center;
+}
+
+.topbar input {
+  padding: 12px 16px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  outline: none;
+}
+
+.topbar input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #2563eb18;
+}
+
+/* ACTION BUTTONS */
+
+.report-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.report-actions button {
+  padding: 13px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.report-actions button:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.add-student-btn {
+  background: #15803d !important;
+}
+
+.add-student-btn:hover {
+  background: #166534 !important;
+}
+
+/* REGISTRATION FORM */
+
+#registrationBox,
+#editStudentBox {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px #00000008;
+}
+
+#registrationBox h2,
+#editStudentBox h2 {
+  color: #173b68;
+  margin-bottom: 18px;
+}
+
+#registrationBox label,
+#editStudentBox label {
+  display: inline-block;
+  margin: 8px 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#registrationBox input,
+#editStudentBox input {
+  padding: 12px;
+  margin: 7px 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+#registrationBox button,
+#editStudentBox button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #1d4e89;
+  color: white;
+  cursor: pointer;
+  margin: 6px;
+  font-weight: 600;
+}
+
+#registrationBox button:hover,
+#editStudentBox button:hover {
+  background: #123b70;
+}
+
+#registrationMessage,
+#editMessage {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+/* DASHBOARD CARDS */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px #00000008;
+  border-left: 5px solid #2563eb;
+  transition: 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px #00000012;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-top h3 {
+  font-size: 13px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.card-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eff6ff;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.card h2 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.card p {
+  margin-top: 9px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.total-card { border-color: #2563eb; }
+.present { border-color: #16a34a; }
+.late { border-color: #f59e0b; }
+.absent { border-color: #dc2626; }
+.percentage { border-color: #7c3aed; }
+
+/* PANELS */
+
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 15px #00000008;
+  overflow-x: auto;
+}
+
+.panel h2 {
+  margin-bottom: 22px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #173b68;
+}
+
+/* TABLES */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th, td {
+  padding: 15px 16px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 14px;
+}
+
+th {
+  background: #eff6ff;
+  color: #1e40af;
+  font-weight: 700;
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* STATUS BADGES */
+
+.badge {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.badge-present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.badge-late {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-absent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* FOOTER */
+
+.footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width: 600px) {
+
+  .container {
+    padding: 14px;
+  }
+
+  .school-header {
+    padding: 20px 15px 20px 85px;
+    min-height: 110px;
+  }
+
+  .school-logo {
+    left: 10px;
+    width: 65px;
+    height: 65px;
+  }
+
+  .school-header h1 {
+    font-size: 18px;
+  }
+
+  .school-header p {
+    font-size: 12px;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .report-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-actions button {
+    width: 100%;
+  }
+
+  .card {
+    padding: 19px;
+  }
+
+  .card h2 {
+    font-size: 28px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  #registrationBox input,
+  #editStudentBox input {
+    width: 100%;
+    margin: 6px 0;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SCHOOL HEADER -->
+
+<header class="school-header">
+
+  <img
+    src=""
+    class="school-logo"
+    alt=" Logo">
+
+  <h1>  PUBLIC SCHOOL</h1>
+
+  <p>Smart RFID Attendance Management System</p>
+
+</header>
+
+<div class="container">
+
+  <!-- ATTENDANCE DASHBOARD HEADER -->
+
+  <div class="topbar">
+
+    <div>
+      <h2>Attendance Dashboard</h2>
+      <p id="todayDate"></p>
+    </div>
+
+    <div>
+      <input type="date" id="selectedDate">
+    </div>
+
+  </div>
+
+  <!-- ACTION BUTTONS -->
+
+  <div class="report-actions">
+
+    <button onclick="openRegistration()" class="add-student-btn">
+      ➕ Add New Student
+    </button>
+
+    <button onclick="openEditStudent()">
+      ✏️ Edit Student Details
+    </button>
+
+    <button onclick="downloadDailyReport()">
+      📄 Download Daily Report
+    </button>
+
+    <button onclick="downloadStudentReport()">
+      🎓 Student Report Card
+    </button>
+
+  </div>
+
+  <!-- STUDENT REGISTRATION -->
+
+  <div id="registrationBox" style="display:none;">
+
+    <h2>Register New Student</h2>
+
+    <label>Student Name</label>
+    <input type="text" id="newName" placeholder="Enter student name">
+
+    <label>Roll Number</label>
+    <input type="text" id="newRoll" placeholder="Enter roll number">
+
+    <label>Parent Email</label>
+    <input type="email" id="newEmail" placeholder="Enter parent email">
+
+    <label>RFID Card UID</label>
+    <input type="text" id="newUID" placeholder="Scan RFID card" readonly>
+
+    <br>
+
+    <button onclick="scanNewCard()">Scan RFID Card</button>
+    <button onclick="saveNewStudent()">Register Student</button>
+    <button onclick="closeRegistration()">Cancel</button>
+
+    <p id="registrationMessage"></p>
+
+  </div>
+
+  <!-- EDIT STUDENT FORM -->
+<div id="editStudentBox" style="display:none;">
+
+    <h2>Edit Student Details</h2>
+
+    <label>Existing Roll Number</label>
+    <input type="text" id="editSearchRoll" placeholder="Enter existing roll number">
+
+    <button onclick="findStudentForEdit()">Find Student</button>
+
+    <hr style="margin:15px 0;">
+
+    <label>Student Name</label>
+    <input type="text" id="editName" placeholder="Student Name">
+
+    <br>
+
+    <label>Roll Number</label>
+    <input type="text" id="editRoll" placeholder="Roll Number">
+
+    <br>
+
+    <label>Parent Email</label>
+    <input type="email" id="editEmail" placeholder="Parent Email">
+
+    <br>
+
+    <label>RFID UID</label>
+    <input type="text" id="editUID" placeholder="RFID UID" readonly>
+
+    <br>
+
+    <button onclick="scanEditCard()">Scan New RFID Card</button>
+
+    <button onclick="saveStudentEdit()">Update Student</button>
+
+    <button onclick="closeEditStudent()">Cancel</button>
+
+    <p id="editMessage"></p>
+
+  </div>
+
+  <!-- SUMMARY CARDS -->
+
+  <div class="cards">
+
+    <div class="card total-card">
+      <div class="card-top">
+        <h3>Total Students</h3>
+        <span class="card-icon">👨‍🎓</span>
+      </div>
+      <h2 id="total">0</h2>
+      <p>Registered Students</p>
+    </div>
+
+    <div class="card present">
+      <div class="card-top">
+        <h3>Present Students</h3>
+        <span class="card-icon">✅</span>
+      </div>
+      <h2 id="present">0</h2>
+      <p>Students Present Today</p>
+    </div>
+
+    <div class="card late">
+      <div class="card-top">
+        <h3>Late Arrivals</h3>
+        <span class="card-icon">⏰</span>
+      </div>
+      <h2 id="late">0</h2>
+      <p>Students Arrived Late</p>
+    </div>
+
+    <div class="card absent">
+      <div class="card-top">
+        <h3>Absent Students</h3>
+        <span class="card-icon">❌</span>
+      </div>
+      <h2 id="absent">0</h2>
+      <p>Students Absent Today</p>
+    </div>
+
+    <div class="card percentage">
+      <div class="card-top">
+        <h3>Attendance Rate</h3>
+        <span class="card-icon">📊</span>
+      </div>
+      <h2 id="percentage">0%</h2>
+      <p>Overall Attendance</p>
+    </div>
+
+  </div>
+
+  <!-- STUDENT ATTENDANCE TABLE -->
+
+  <div class="panel">
+
+    <h2>Student Attendance Details</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll Number</th>
+          <th>Student Name</th>
+          <th>Status</th>
+          <th>Scan Time</th>
+        </tr>
+      </thead>
+
+      <tbody id="studentTable">
+        <tr>
+          <td colspan="4">Waiting for attendance data...</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- LATE ARRIVAL TABLE -->
+
+  <div class="panel">
+
+    <h2>Late Arrival Monitoring</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll Number</th>
+          <th>Student Name</th>
+          <th>Arrival Time</th>
+        </tr>
+      </thead>
+
+      <tbody id="lateTable">
+        <tr>
+          <td colspan="3">No late arrivals</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div>
+
+<div class="footer">
+  Public School | Robotics & STEM Department
+</div>
+
+<script>
+
+/* LOAD DASHBOARD */
+
+function loadDashboard() {
+
+  var selectedDate =
+    document.getElementById("selectedDate").value;
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+
+      document.getElementById("total").innerText = data.total;
+      document.getElementById("present").innerText = data.present;
+      document.getElementById("late").innerText = data.late;
+      document.getElementById("absent").innerText = data.absent;
+
+      document.getElementById("percentage").innerText =
+        data.percentage + "%";
+
+      var studentHTML = "";
+      var lateHTML = "";
+
+      data.students.forEach(function(student) {
+
+        var badgeClass = "";
+
+        if (student.status === "PRESENT") {
+          badgeClass = "badge-present";
+        }
+        else if (student.status === "LATE") {
+          badgeClass = "badge-late";
+        }
+        else {
+          badgeClass = "badge-absent";
+        }
+
+        studentHTML += `
+          <tr>
+            <td>${student.roll}</td>
+            <td>${student.name}</td>
+            <td>
+              <span class="badge ${badgeClass}">
+                ${student.status}
+              </span>
+            </td>
+            <td>${student.time}</td>
+          </tr>
+        `;
+
+        if (student.status === "LATE") {
+
+          lateHTML += `
+            <tr>
+              <td>${student.roll}</td>
+              <td>${student.name}</td>
+              <td>${student.time}</td>
+            </tr>
+          `;
+
+        }
+
+      });
+
+      document.getElementById("studentTable").innerHTML =
+        studentHTML || '<tr><td colspan="4">No students found</td></tr>';
+
+      document.getElementById("lateTable").innerHTML =
+        lateHTML || '<tr><td colspan="3">No late arrivals</td></tr>';
+
+    })
+    .withFailureHandler(function(error) {
+      alert("Dashboard Error: " + error.message);
+    })
+    .getDashboardData(selectedDate);
+
+}
+
+
+/* INITIAL LOAD */
+
+document.getElementById("selectedDate").value =
+  new Date().toLocaleDateString("en-CA");
+
+loadDashboard();
+
+document.getElementById("selectedDate").addEventListener(
+  "change",
+  loadDashboard
+);
+
+setInterval(loadDashboard, 10000);
+
+
+/* REGISTRATION FORM */
+
+function openRegistration() {
+  document.getElementById("registrationBox").style.display = "block";
+  document.getElementById("registrationMessage").innerText = "";
+}
+
+function closeRegistration() {
+  document.getElementById("registrationBox").style.display = "none";
+}
+
+
+/* SCAN NEW RFID CARD */
+
+var scanTimer;
+
+function scanNewCard() {
+
+  var uidBox = document.getElementById("newUID");
+  var message = document.getElementById("registrationMessage");
+
+  uidBox.value = "";
+  message.innerText = "Waiting for RFID card scan...";
+
+  var scanStartTime = Date.now();
+
+  clearInterval(scanTimer);
+
+  scanTimer = setInterval(function() {
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+
+        if (result.success) {
+
+          clearInterval(scanTimer);
+
+          uidBox.value = result.uid;
+
+          message.innerText = "RFID card captured successfully!";
+
+        }
+
+      })
+      .getLatestCardScan(scanStartTime);
+
+  }, 1500);
+
+  setTimeout(function() {
+
+    clearInterval(scanTimer);
+
+    if (!uidBox.value) {
+      message.innerText = "No card detected. Please try again.";
+    }
+
+  }, 30000);
+}
+
+
+/* REGISTER STUDENT */
+
+function saveNewStudent() {
+
+  var data = {
+    name: document.getElementById("newName").value,
+    roll: document.getElementById("newRoll").value,
+    email: document.getElementById("newEmail").value,
+    uid: document.getElementById("newUID").value
+  };
+
+  document.getElementById("registrationMessage").innerText =
+    "Registering student...";
+
+  google.script.run
+    .withSuccessHandler(function(response) {
+
+      document.getElementById("registrationMessage").innerText = response;
+
+      if (response.indexOf("SUCCESS") === 0) {
+
+        document.getElementById("newName").value = "";
+        document.getElementById("newRoll").value = "";
+        document.getElementById("newEmail").value = "";
+        document.getElementById("newUID").value = "";
+
+        loadDashboard();
+      }
+
+    })
+    .withFailureHandler(function(error) {
+
+      document.getElementById("registrationMessage").innerText =
+        "Error: " + error.message;
+
+    })
+    .registerStudent(data);
+}
+
+
+/* EDIT STUDENT FUNCTIONS */
+
+function openEditStudent() {
+
+  document.getElementById("editStudentBox").style.display = "block";
+
+  document.getElementById("editMessage").innerText = "";
+
+}
+
+function closeEditStudent() {
+
+  document.getElementById("editStudentBox").style.display = "none";
+
+}
+
+
+/* FIND STUDENT */
+
+function findStudentForEdit() {
+
+  var roll = document.getElementById("editSearchRoll").value.trim();
+
+  if (!roll) {
+    alert("Please enter the existing roll number");
+    return;
+  }
+
+  document.getElementById("editMessage").innerText =
+    "Searching student...";
+
+  google.script.run
+
+    .withSuccessHandler(function(result) {
+
+      if (!result || !result.success) {
+
+        document.getElementById("editMessage").innerText =
+          result ? result.message : "Student not found";
+
+        return;
+      }
+
+      document.getElementById("editSearchRoll").value = result.roll;
+      document.getElementById("editName").value = result.name;
+      document.getElementById("editRoll").value = result.roll;
+      document.getElementById("editEmail").value = result.email;
+      document.getElementById("editUID").value = result.uid;
+
+      document.getElementById("editMessage").innerText =
+        "Student found successfully!";
+
+    })
+
+    .withFailureHandler(function(error) {
+
+      document.getElementById("editMessage").innerText =
+        "Error: " + error.message;
+
+    })
+
+    .getStudentDetails(roll);
+
+}
+
+
+/* SCAN NEW RFID CARD FOR EDITING */
+
+function scanEditCard() {
+
+  var scanStartTime = Date.now();
+  var attempts = 0;
+  var timer;
+
+  document.getElementById("editMessage").innerText =
+    "Please scan the new RFID card...";
+
+  timer = setInterval(function() {
+
+    attempts++;
+
+    google.script.run
+
+      .withSuccessHandler(function(result) {
+
+        if (result && result.success && result.uid) {
+
+          document.getElementById("editUID").value = result.uid;
+
+          document.getElementById("editMessage").innerText =
+            "New RFID card detected successfully!";
+
+          clearInterval(timer);
+
+        }
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        document.getElementById("editMessage").innerText =
+          "RFID scan error: " + error.message;
+
+        clearInterval(timer);
+
+      })
+
+      .getLatestCardScan(scanStartTime);
+
+    if (attempts >= 30) {
+
+      clearInterval(timer);
+
+      document.getElementById("editMessage").innerText =
+        "Scan timeout. Please try again.";
+
+    }
+
+  }, 2000);
+
+}
+
+
+/* UPDATE STUDENT DETAILS */
+
+function saveStudentEdit() {
+
+  var data = {
+
+    oldRoll: document.getElementById("editSearchRoll").value.trim(),
+
+    name: document.getElementById("editName").value.trim(),
+
+    roll: document.getElementById("editRoll").value.trim(),
+
+    email: document.getElementById("editEmail").value.trim(),
+
+    uid: document.getElementById("editUID").value.trim()
+
+  };
+
+  if (!data.oldRoll || !data.name || !data.roll ||
+      !data.email || !data.uid) {
+
+    alert("Please fill all fields");
+
+    return;
+
+  }
+
+  document.getElementById("editMessage").innerText =
+    "Updating student details...";
+
+  google.script.run
+
+    .withSuccessHandler(function(result) {
+
+      document.getElementById("editMessage").innerText = result;
+
+      if (String(result).indexOf("SUCCESS") === 0) {
+
+        alert("Student details updated successfully!");
+
+        closeEditStudent();
+
+        loadDashboard();
+
+      }
+
+    })
+
+    .withFailureHandler(function(error) {
+
+      document.getElementById("editMessage").innerText =
+        "Error: " + error.message;
+
+    })
+
+    .updateStudent(data);
+
+}
+
+
+/* DAILY ATTENDANCE PDF */
+
+function downloadDailyReport() {
+
+  var selectedDate =
+    document.getElementById("selectedDate").value;
+
+  if (!selectedDate) {
+    alert("Please select a date first.");
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+
+      if (!data || !data.students) {
+        alert("No attendance data found.");
+        return;
+      }
+
+      var report = `
+        <html>
+        <head>
+          <title>Daily Attendance Report</title>
+          <style>
+            body { font-family: Arial; padding: 25px; }
+            h2, p { text-align: center; }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-top: 20px;
+            }
+            th, td {
+              border: 1px solid #333;
+              padding: 8px;
+              text-align: left;
+            }
+            th { background: #dbeafe; }
+          </style>
+        </head>
+        <body>
+          <h2> PUBLIC SCHOOL</h2>
+          <h3 style="text-align:center">Daily Attendance Report</h3>
+          <p>Date: ${selectedDate}</p>
+          <p>Total Students: ${data.total}</p>
+          <p>Present: ${data.present} | Late: ${data.late} | Absent: ${data.absent}</p>
+          <p>Attendance: ${data.percentage}%</p>
+
+          <table>
+            <tr>
+              <th>Roll Number</th>
+              <th>Student Name</th>
+              <th>Status</th>
+              <th>Scan Time</th>
+            </tr>
+      `;
+
+      data.students.forEach(function(student) {
+
+        report += `
+          <tr>
+            <td>${student.roll}</td>
+            <td>${student.name}</td>
+            <td>${student.status}</td>
+            <td>${student.time}</td>
+          </tr>
+        `;
+
+      });
+
+      report += `
+          </table>
+        </body>
+        </html>
+      `;
+
+      var printWindow = window.open("", "_blank");
+
+      if (!printWindow) {
+        alert("Please allow pop-ups to download the report.");
+        return;
+      }
+
+      printWindow.document.write(report);
+      printWindow.document.close();
+
+      printWindow.onload = function() {
+        printWindow.print();
+      };
+
+    })
+    .withFailureHandler(function(error) {
+      alert("Report Error: " + error.message);
+    })
+    .getDashboardData(selectedDate);
+
+}
+
+
+/* INDIVIDUAL STUDENT REPORT CARD */
+
+/* INDIVIDUAL STUDENT REPORT CARD */
+
+function downloadStudentReport() {
+
+  var roll = prompt("Enter Student Roll Number:");
+
+  if (!roll || !roll.trim()) return;
+
+  var reportWindow = window.open("", "_blank");
+
+  if (!reportWindow) {
+    alert("Please allow pop-ups to generate the report.");
+    return;
+  }
+
+  reportWindow.document.write(
+    "<p style='font-family:Arial;padding:30px'>Generating student report...</p>"
+  );
+
+  roll = roll.trim();
+
+  google.script.run
+
+    .withSuccessHandler(function(data) {
+
+      if (!data || !data.success) {
+
+        reportWindow.document.open();
+        reportWindow.document.write(`
+          <html>
+          <body style="font-family:Arial;padding:30px">
+            <h2>Student Report</h2>
+            <p>${data && data.message ? data.message : "No attendance records found for this student."}</p>
+          </body>
+          </html>
+        `);
+        reportWindow.document.close();
+
+        return;
+      }
+
+      var report = `
+        <html>
+
+        <head>
+
+          <title>Student Attendance Report Card</title>
+
+          <style>
+
+            body {
+              font-family: Arial;
+              padding: 30px;
+              color: #1e293b;
+            }
+
+            h2, h3 {
+              text-align: center;
+            }
+
+            .details {
+              margin: 25px 0;
+              line-height: 2;
+            }
+
+            .summary {
+              background: #eff6ff;
+              padding: 15px;
+              margin: 20px 0;
+              line-height: 2;
+            }
+
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-top: 20px;
+            }
+
+            th, td {
+              border: 1px solid #ccc;
+              padding: 10px;
+              text-align: left;
+            }
+
+            th {
+              background: #dbeafe;
+            }
+
+            .present {
+              color: #15803d;
+              font-weight: bold;
+            }
+
+            .late {
+              color: #b45309;
+              font-weight: bold;
+            }
+
+            @media print {
+              body {
+                padding: 15px;
+              }
+            }
+
+          </style>
+
+        </head>
+
+        <body>
+
+          <h2> PUBLIC SCHOOL</h2>
+
+          <h3>STUDENT ATTENDANCE REPORT CARD</h3>
+
+          <div class="details">
+
+            <b>Student Name:</b> ${data.name}<br>
+
+            <b>Roll Number:</b> ${data.roll}<br>
+
+            <b>Report Generated:</b> ${new Date().toLocaleDateString("en-IN")}
+
+          </div>
+
+          <div class="summary">
+
+            <b>Total Recorded Days:</b> ${data.total}<br>
+
+            <b>Present Days:</b> ${data.present}<br>
+
+            <b>Late Arrivals:</b> ${data.late}<br>
+
+            <b>Absent Days:</b> ${data.absent}<br>
+
+            <b>Attendance Percentage:</b> ${data.percentage}
+
+          </div>
+
+          <h3>Attendance History</h3>
+
+          <table>
+
+            <thead>
+
+              <tr>
+                <th>Date</th>
+                <th>Attendance Status</th>
+                <th>Scan Time</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+      `;
+
+      data.records.forEach(function(record) {
+
+        var statusClass =
+          record.status === "PRESENT" ? "present" : "late";
+
+        report += `
+          <tr>
+
+            <td>${record.date}</td>
+
+            <td class="${statusClass}">
+              ${record.status}
+            </td>
+
+            <td>${record.time || "-"}</td>
+
+          </tr>
+        `;
+
+      });
+
+      report += `
+
+            </tbody>
+
+          </table>
+
+          <br><br>
+
+          <p>Class Teacher Signature: ______________</p>
+
+          <p>Principal Signature: ______________</p>
+
+        </body>
+
+        </html>
+      `;
+
+      reportWindow.document.open();
+      reportWindow.document.write(report);
+      reportWindow.document.close();
+
+      setTimeout(function() {
+        reportWindow.focus();
+        reportWindow.print();
+      }, 700);
+
+    })
+
+    .withFailureHandler(function(error) {
+
+      reportWindow.document.open();
+
+      reportWindow.document.write(`
+        <html>
+        <body style="font-family:Arial;padding:30px">
+          <h2>Report Error</h2>
+          <p>${error.message}</p>
+        </body>
+        </html>
+      `);
+
+      reportWindow.document.close();
+
+    })
+
+    .getStudentReportData(roll);
+
+}
+
+
+// Button Click Sound
+document.addEventListener("click", function(event) {
+
+  if (event.target.closest("button")) {
+
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = 900;
+
+    gain.gain.setValueAtTime(0.08, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audio.currentTime + 0.08
+    );
+
+    oscillator.start();
+    oscillator.stop(audio.currentTime + 0.08);
+
+    oscillator.onended = function() {
+      audio.close();
+    };
+
+  }
+
+});
+</script>
+
+</body>
+</html>
